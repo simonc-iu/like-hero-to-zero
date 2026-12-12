@@ -1,0 +1,11 @@
+# Build-Ergebnisse von Maven
+target/
+
+# Einstellungen der Entwicklungsumgebung
+.idea/
+.vscode/
+*.iml
+
+# Lokale Zugangsdaten und Umgebungsdateien nie ins Repository
+*.env
+*.local.properties
