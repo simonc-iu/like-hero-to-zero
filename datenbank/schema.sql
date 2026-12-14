@@ -81,10 +81,14 @@ CREATE TABLE aenderungsantrag (
     -- offen_kennung dürfen beliebig oft vorkommen.
     CONSTRAINT uk_antrag_offen UNIQUE (land_iso3, jahr, offen_kennung),
     CONSTRAINT ck_antrag_status CHECK (status IN ('EINGEREICHT', 'FREIGEGEBEN', 'ABGELEHNT')),
-    -- offen_kennung ist genau bei EINGEREICHT 1, sonst leer (I7).
+    -- offen_kennung ist genau bei EINGEREICHT 1, sonst leer (I7). Das
+    -- IS NOT NULL ist nötig: Ohne es ergäbe ein leerer Wert "unbekannt",
+    -- und eine CHECK-Bedingung weist "unbekannt" nicht ab.
     CONSTRAINT ck_antrag_offen_kennung CHECK (
-        (status = 'EINGEREICHT' AND offen_kennung = 1)
+        (status = 'EINGEREICHT' AND offen_kennung IS NOT NULL AND offen_kennung = 1)
         OR (status <> 'EINGEREICHT' AND offen_kennung IS NULL)),
+    -- Quelle ist Pflicht und darf nicht nur aus Leerzeichen bestehen.
+    CONSTRAINT ck_antrag_quelle CHECK (TRIM(quelle) <> ''),
     -- I4, Obergrenze des Jahres prüft die Anwendung, weil CHECK kein
     -- aktuelles Datum kennt.
     CONSTRAINT ck_antrag_werte CHECK (
@@ -99,7 +103,8 @@ CREATE TABLE aenderungsantrag (
             AND entschieden_von IS NOT NULL AND entschieden_am IS NOT NULL)
         OR (status = 'ABGELEHNT' AND automatisch_uebernommen = FALSE
             AND entschieden_von IS NOT NULL AND entschieden_am IS NOT NULL
-            AND entscheidungskommentar IS NOT NULL)),
+            AND entscheidungskommentar IS NOT NULL
+            AND TRIM(entscheidungskommentar) <> '')),
     -- I3: Vier-Augen-Prinzip.
     CONSTRAINT ck_antrag_vier_augen CHECK (
         entschieden_von IS NULL OR entschieden_von <> eingereicht_von)
@@ -131,4 +136,4 @@ CREATE TABLE emissionswert (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 -- Die beiden festen Rollen.
-INSERT INTO rolle (name) VALUES ('WISSENSCHAFTLER'), ('HERAUSGEBER');
+INSERT INTO rolle (name) VALUES ('WISSENSCHAFT'), ('HERAUSGABE');
