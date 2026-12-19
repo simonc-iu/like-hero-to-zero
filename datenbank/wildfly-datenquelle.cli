@@ -1,0 +1,17 @@
+# Richtet in WildFly 41 den MariaDB-Treiber und die Datenquelle ein.
+# Aufruf bei gestopptem Server, im WildFly-Ordner:
+#   bin/jboss-cli.sh --file=PFAD/datenbank/wildfly-datenquelle.cli
+# Vorher PFAD_ZUM_TREIBER durch den Pfad zu mariadb-java-client-3.5.11.jar
+# ersetzen (Maven Central, org.mariadb.jdbc:mariadb-java-client).
+# Benutzer und Passwort stehen nicht in der Konfiguration. WildFly liest sie
+# beim Start aus den Umgebungsvariablen DB_USER und DB_PASSWORD.
+
+embed-server --server-config=standalone.xml --std-out=discard
+
+module add --name=org.mariadb.jdbc --resources=PFAD_ZUM_TREIBER --dependencies=java.sql,java.naming,java.transaction.xa
+
+/subsystem=datasources/jdbc-driver=mariadb:add(driver-name=mariadb, driver-module-name=org.mariadb.jdbc, driver-xa-datasource-class-name=org.mariadb.jdbc.MariaDbDataSource)
+
+data-source add --name=LikeHeroToZeroDS --jndi-name=java:jboss/datasources/LikeHeroToZeroDS --driver-name=mariadb --connection-url=jdbc:mariadb://localhost:3306/likeherotozero --user-name=${env.DB_USER} --password=${env.DB_PASSWORD} --validate-on-match=true --check-valid-connection-sql="SELECT 1"
+
+stop-embedded-server
