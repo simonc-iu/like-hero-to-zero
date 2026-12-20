@@ -52,6 +52,22 @@
         <!-- Fester Name des Archivs, unabhängig von der Version -->
         <finalName>like-hero-to-zero</finalName>
 
+        <!-- Rohdaten der Weltbank liegen sichtbar im Ordner daten/ und
+             kommen beim Build auf den Klassenpfad (daten/...), weil der
+             Ordner des Repositorys zur Laufzeit nicht erreichbar ist -->
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>daten</directory>
+                <targetPath>daten</targetPath>
+                <includes>
+                    <include>*.json</include>
+                </includes>
+            </resource>
+        </resources>
+
         <!-- Feste Plugin-Versionen, damit der Build überall gleich läuft -->
         <plugins>
             <plugin>
