@@ -1,8 +1,8 @@
 # Herkunft der Rohdaten
 
 Beide Dateien sind unveränderte Antworten der Indicators API der Weltbank.
-Sie sind die Grundlage für die Länder, Aggregate und Jahreswerte der
-Anwendung.
+Die Anwendung liest sie beim ersten Start vom Klassenpfad und legt daraus
+Länder, Aggregate und Jahreswerte an.
 
 ## Dateien
 
@@ -34,4 +34,16 @@ Abgerufen am 14.12.2026 ohne API-Schlüssel.
 ## Lizenz
 
 World Bank, World Development Indicators, CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/).
+(https://creativecommons.org/licenses/by/4.0/). Die Anwendung ergänzt die
+Werte um freigegebene Beiträge aus der Wissenschaft. Diese Ergänzungen
+stammen nicht von der Weltbank und sind in der Anwendung je Wert als
+Beitrag gekennzeichnet.
+
+## Daten aktualisieren
+
+1. Beide Dateien mit den URLs oben neu abrufen und mit neuem Abrufdatum im Namen hier ablegen.
+2. Die Dateinamen in `ImportService` (Konstanten `DATEI_INDIKATOR`, `DATEI_LAENDER`) anpassen.
+3. Prüfwerte und SHA-256 in dieser Datei nachtragen.
+4. WildFly einmal mit `-Dlikeherotozero.import.erzwingen=true` starten und die Option danach wieder entfernen.
+
+Der Import prüft, dass jede Datei genau eine Seite mit allen Sätzen enthält. Eine mit zu kleinem `per_page` abgerufene Datei bricht den Import ab, der bisherige Stand bleibt erhalten.
